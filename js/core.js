@@ -270,7 +270,7 @@
     MANAJEMEN: [['dash', 'Dashboard', 'grid'], ['master', 'Master Data', 'db'], ['hmon', 'Monitor Absen', 'users'], ['hrekap', 'Rekap Absen', 'calendar'], ['amanual', 'Input Absen Bulanan', 'edit'], ['izin', 'Izin & Sakit', 'user'], ['jadwal', 'Jadwal Shift', 'calendar'], ['mutasi', 'Mutasi Karyawan', 'users'], ['lembur', 'Persetujuan Lembur', 'check'], ['payroll', 'Payroll', 'card'], ['gaji', 'Master Gaji', 'db'], ['adj', 'Potongan', 'edit'], ['bonus', 'Bonus', 'gift'], 'Sistem', ['akses', 'Hak Akses', 'shield'], ['wa', 'Pengaturan', 'sliders'], ['migrasi', 'Migrasi Data', 'upload'], ['profil', 'Profil', 'user']]
   };
   NAV.KEPALA = NAV.HR.filter(function (x) { return x[0] !== 'mutasi'; });   // Kepala Toko tidak punya Mutasi
-  NAV.MANAJER = NAV.HR;                                                       // Manajer: satu perusahaan, semua cabang
+  NAV.MANAJER = NAV.HR.slice(); NAV.MANAJER.splice(NAV.MANAJER.indexOf('Akun Saya'), 0, ['aturan', 'Aturan Absensi & Lembur', 'edit']);                                                       // Manajer: satu perusahaan, semua cabang
   NAV.FINANCE.splice(NAV.FINANCE.indexOf('Akun Saya'), 0, ['amanual', 'Input Absen Bulanan', 'edit', ['can_edit_absen']], ['izin', 'Izin & Sakit', 'user', ['can_edit_absen']], ['jadwal', 'Jadwal Shift', 'calendar', ['can_edit_absen']], ['lembur', 'Persetujuan Lembur', 'check', ['can_approve_lembur']]);
   function navItems() {
     var me = S.boot.me, list = NAV[me.role] || NAV.PEGAWAI;

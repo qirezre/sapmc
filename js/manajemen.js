@@ -55,7 +55,7 @@
   var M = { ent: 'karyawan', rows: {}, el: null, tbl: null, dirty: {}, news: {}, err: {}, n: 0, q: '', f: { comp: '', cab: '', role: '', st: 'aktif' } };
   var ROLES = [{ v: 'PEGAWAI', l: 'Pegawai' }, { v: 'KEPALA', l: 'Kepala Toko' }, { v: 'MANAJER', l: 'Manajer' }, { v: 'HR', l: 'HR' }, { v: 'FINANCE', l: 'Finance' }, { v: 'MANAJEMEN', l: 'Manajemen' }];
   var MC = {
-    perusahaan: [['nama_perusahaan', 'Nama Perusahaan', 't', 220], ['pakai_shift', 'Pakai Shift', 'c'], ['rumus_lembur_jam', 'Pengali Lembur', 'n', 96, '0.1'], ['toleransi_telat_menit', 'Toleransi Telat (mnt)', 'n', 96, '1'], ['jam_masuk_reguler', 'Jam Masuk', 'time', 104], ['jam_pulang_reguler', 'Jam Pulang', 'time', 104], ['lembur_mulai_menit', 'Batas Lembur (mnt)', 'n', 110, '5', 30], ['lembur_awal_aktif', 'Lembur Masuk Awal', 'c'], ['lembur_awal_menit', 'Batas Masuk Awal (mnt)', 'n', 110, '5', 30], ['hari_pengingat', 'Hari Pengingat WA', 'hari', 150], ['status_aktif', 'Aktif', 'c']],
+    perusahaan: [['nama_perusahaan', 'Nama Perusahaan', 't', 220], ['pakai_shift', 'Pakai Shift', 'c'], ['rumus_lembur_jam', 'Pengali Lembur', 'n', 96, '0.1'], ['toleransi_telat_menit', 'Toleransi Telat (mnt)', 'n', 96, '1'], ['jam_masuk_reguler', 'Jam Masuk', 'time', 104], ['jam_pulang_reguler', 'Jam Pulang', 'time', 104], ['lembur_mulai_menit', 'Batas Lembur (mnt)', 'n', 110, '5', 30], ['lembur_awal_aktif', 'Lembur Masuk Awal', 'c'], ['lembur_awal_menit', 'Batas Masuk Awal (mnt)', 'n', 110, '5', 30], ['lembur_kompensasi_telat', 'Telat Dikompensasi Lembur', 'c'], ['aturan_9jam', 'Aturan 9 Jam (semua karyawan)', 'c'], ['istirahat_menit', 'Istirahat (mnt)', 'n', 96, '5', 60], ['hari_pengingat', 'Hari Pengingat WA', 'hari', 150], ['status_aktif', 'Aktif', 'c']],
     cabang: [['id_perusahaan', 'Perusahaan', 'comp', 180], ['nama_cabang', 'Nama Cabang', 't', 190], ['jam_masuk_reguler', 'Masuk (kosong=ikut PT)', 'time', 104], ['jam_pulang_reguler', 'Pulang (kosong=ikut PT)', 'time', 104], ['zona_waktu', 'Zona', 's', 110, TZ]],
     shift: [['id_perusahaan', 'Perusahaan', 'comp', 180], ['id_cabang', 'Cabang', 'cab', 170], ['nama_shift', 'Nama Shift', 't', 170], ['jam_masuk', 'Masuk', 'time', 104], ['jam_pulang', 'Pulang', 'time', 104]],
     karyawan: [['nama_lengkap', 'Nama Lengkap', 't', 180], ['email', 'Email', 't', 210], ['no_wa', 'No. WA', 't', 124], ['role', 'Peran', 's', 118, ROLES], ['id_perusahaan', 'Perusahaan', 'comp', 170], ['id_cabang', 'Cabang', 'cab', 160], ['id_shift_default', 'Shift', 'shf', 150], ['nik', 'NIK', 't', 116], ['jabatan', 'Jabatan', 't', 136], ['golongan_pajak', 'Gol. Pajak', 't', 76], ['status_aktif', 'Aktif', 'c']]
@@ -778,13 +778,13 @@
     var d = LB.data; if (!d) return X.skel(5, 64);
     var chips = [['PENDING', 'Menunggu', d.count.PENDING], ['DISETUJUI', 'Disetujui', d.count.DISETUJUI], ['DITOLAK', 'Ditolak', d.count.DITOLAK], ['SEMUA', 'Semua', d.count.PENDING + d.count.DISETUJUI + d.count.DITOLAK]];
     var n = Object.keys(LB.sel).length;
-    return '<div class="toolbar" style="gap:8px"><div class="seg" role="tablist">' + chips.map(function (c) { return '<button class="' + (LB.st === c[0] ? 'on' : '') + '" data-act="lb-st" data-s="' + c[0] + '">' + c[1] + ' <span class="muted">' + c[2] + '</span></button>'; }).join('') + '</div><span class="grow"></span><button class="btn btn-g" data-act="lb-recalc" title="Terapkan aturan lembur terbaru pada data yang sudah tersimpan">' + ico('refresh', 'sm') + 'Hitung Ulang</button>' +
+    return '<div class="toolbar" style="gap:8px"><div class="seg" role="tablist">' + chips.map(function (c) { return '<button class="' + (LB.st === c[0] ? 'on' : '') + '" data-act="lb-st" data-s="' + c[0] + '">' + c[1] + ' <span class="muted">' + c[2] + '</span></button>'; }).join('') + '</div><span class="grow"></span><button class="btn btn-g" data-act="lb-tambah" title="Tambah lembur untuk karyawan & tanggal tertentu">' + ico('plus', 'sm') + 'Tambah Lembur</button><button class="btn btn-g" data-act="lb-recalc" title="Terapkan aturan lembur terbaru pada data yang sudah tersimpan">' + ico('refresh', 'sm') + 'Hitung Ulang</button>' +
       (LB.st === 'PENDING' || LB.st === 'SEMUA' ? '<button class="btn btn-g" data-act="lb-all">Pilih semua menunggu</button><button class="btn btn-g" data-act="lb-do" data-k="DITOLAK" ' + (n ? '' : 'disabled') + '>Tolak (' + n + ')</button><button class="btn btn-p" data-act="lb-do" data-k="DISETUJUI" ' + (n ? '' : 'disabled') + '>' + ico('check', 'sm') + 'Setujui (' + n + ')</button>' : '') + '</div>' +
       (d.rows.length ? '<div class="list">' + d.rows.map(function (r) {
         var pend = r.status === 'PENDING', stt = LSB[r.status];
         return '<div class="li"><label style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:' + (pend && !r.sendiri && !r.admin ? 'pointer' : 'default') + '">' + (pend && !r.sendiri && !r.admin ? '<input type="checkbox" data-lb="' + esc(r.key) + '" ' + (LB.sel[r.key] ? 'checked' : '') + ' aria-label="Pilih">' : '<span style="width:16px"></span>') +
           '<div class="grow" style="min-width:0"><div class="t1"><b>' + esc(r.nama) + '</b> <span class="muted">· ' + esc(r.cabang) + '</span></div><div class="t2">' + esc(X.dateLabel(r.tanggal)) + ' · <span class="badge ' + (r.bagian === 'AWAL' ? 'b-warn">Masuk awal' : 'b-info">Pulang akhir') + '</span> masuk <b>' + (r.masuk ? X.hm(r.masuk) : '-') + '</b> (jadwal ' + esc(r.jadwal_masuk) + ') · pulang <b>' + (r.waktu_pulang ? X.hm(r.waktu_pulang) : 'belum') + '</b> (jadwal ' + esc(r.jadwal_pulang) + ') · <b>' + lbDur(r.menit) + '</b>' + (r.pulang_awal ? ' <span class="badge b-bad">pulang duluan ½ hari</span>' : '') + '</div>' + (r.bagian === 'AKHIR' ? '<div class="t2" style="white-space:normal">Alasan: ' + (r.alasan ? esc(r.alasan) : '<i>tidak diisi</i>') + (r.diubah_oleh ? ' · dikoreksi ' + esc(r.diubah_oleh) : '') + '</div>' : (r.diubah_oleh ? '<div class="t2">dikoreksi ' + esc(r.diubah_oleh) + '</div>' : '')) + (r.ket_ubah && /^Edit lembur/.test(r.ket_ubah) ? '<div class="t2" style="white-space:normal;color:var(--muted)">' + esc(r.ket_ubah) + '</div>' : '') + '</div></label>' +
-          '<div class="tr"><span class="badge ' + stt[1] + '">' + stt[0] + '</span>' + (!pend && !r.sendiri && !r.admin ? '<div style="margin-top:4px"><button class="btn btn-g btn-s" data-act="lb-edit" data-k="' + esc(r.key) + '">' + ico('edit', 'sm') + 'Ubah</button></div>' : '') + (r.oleh && !pend ? '<div class="muted" style="font-size:10px">' + esc(r.oleh) + '</div>' : '') + (pend && (r.sendiri || r.admin) ? '<div class="muted" style="font-size:10px">' + (r.admin ? 'disetujui atasan' : 'lembur sendiri') + '</div>' : '') + '</div></div>';
+          '<div class="tr"><span class="badge ' + stt[1] + '">' + stt[0] + '</span>' + (!r.sendiri && !r.admin ? '<div style="margin-top:4px"><button class="btn btn-g btn-s" data-act="lb-edit" data-k="' + esc(r.key) + '">' + ico('edit', 'sm') + 'Ubah</button></div>' : '') + (r.oleh && !pend ? '<div class="muted" style="font-size:10px">' + esc(r.oleh) + '</div>' : '') + (pend && (r.sendiri || r.admin) ? '<div class="muted" style="font-size:10px">' + (r.admin ? 'disetujui atasan' : 'lembur sendiri') + '</div>' : '') + '</div></div>';
       }).join('') + '</div>' : '<div class="card flat">' + X.empty('check', 'Tidak ada lembur', 'Tidak ada pengajuan lembur dengan status ini pada periode ini.') + '</div>');
   }
   function lbPaint(force) {
@@ -804,21 +804,54 @@
   X.ACT['lb-prev'] = function () { LB.p = X.periodeShift(LB.p, -1); LB.data = null; LB.sel = {}; lbPaint(); };
   X.ACT['lb-next'] = function () { if (LB.p < X.periodeNow()) { LB.p = X.periodeShift(LB.p, 1); LB.data = null; LB.sel = {}; lbPaint(); } };
   X.ACT['lb-st'] = function (b) { LB.st = b.dataset.s; LB.sel = {}; lbRender(); };
+  /* Jendela ubah/tambah lembur lengkap: jam masuk/pulang, menit per bagian, 1 hari penuh, status per bagian, alasan. Dipakai juga oleh "Tambah Lembur". */
+  var STOPT = [{ v: 'DISETUJUI', l: 'Disetujui' }, { v: 'DITOLAK', l: 'Ditolak' }, { v: 'PENDING', l: 'Menunggu persetujuan' }];
+  function lbForm(o) {
+    var F = X.field;
+    return (o.tambah ? '<div class="row2">' + F({ name: 'id_karyawan', label: 'Karyawan', type: 'select', required: true, value: '', options: [{ v: '', l: '— pilih karyawan —' }].concat(o.emps.map(function (k) { return { v: k.id, l: k.nama }; })) }) + F({ name: 'tanggal', label: 'Tanggal', type: 'date', value: o.tgl, required: true }) + '</div>' : '') +
+      '<div class="row2">' + F({ name: 'masuk', label: 'Jam masuk', type: 'time', required: true, value: o.masuk || '' }) + F({ name: 'pulang', label: 'Jam pulang', type: 'time', value: o.pulang || '', help: 'Lembur dihitung ulang otomatis dari jam ini.' }) + '</div>' +
+      F({ name: 'lembur_penuh', type: 'check', label: 'Jadikan 1 hari penuh sebagai lembur (masuk → pulang; hari ini tidak dihitung hadir)', value: !!o.penuh }) +
+      '<div class="lbl" style="margin:12px 0 6px">LEMBUR (menit)</div><div class="row2">' + F({ name: 'lembur_awal', type: 'number', label: 'Masuk awal', value: o.aw === '' ? '' : o.aw, placeholder: 'otomatis' }) + F({ name: 'lembur_akhir', type: 'number', label: 'Pulang (akhir)', value: o.ak === '' ? '' : o.ak, placeholder: 'otomatis' }) + '</div>' +
+      '<p class="help" style="margin:-4px 0 8px">Ubah jam saja = menit dihitung otomatis. Isi menit untuk menimpa secara manual. 0 menghapus bagian itu.</p>' +
+      '<div class="row2">' + F({ name: 'status_awal', label: 'Status masuk awal', type: 'select', value: o.stAw || 'PENDING', options: STOPT }) + F({ name: 'status_akhir', label: 'Status pulang', type: 'select', value: o.stAk || 'PENDING', options: STOPT }) + '</div>' +
+      F({ name: 'alasan_lembur', label: 'Alasan lembur', value: o.alasanLem || '', placeholder: 'diisi bila ada lembur pulang' }) +
+      F({ name: 'alasan', type: 'textarea', label: 'Alasan perubahan', required: true, placeholder: o.tambah ? 'mis. lupa absen / kerja di hari libur' : 'mis. jam pulang salah / lembur sebenarnya 45 menit' });
+  }
+  function lbKirim(m, d, btId) {
+    var bt = m.$('#' + btId); bt.disabled = true; bt.innerHTML = '<span class="spin"></span>Menyimpan…';
+    X.api('lembur.ubah', d).then(function (res) {
+      bt.disabled = false; bt.innerHTML = 'Simpan'; if (!res.success) return X.toast(res.message, 'err');
+      m.close(); X.toast(res.message); X.invalidate('lbr:'); X.invalidate('hmon:'); X.invalidate('hrk:'); X.invalidate('hist:'); X.invalidate('pay'); lbPaint(true);
+    });
+  }
   X.ACT['lb-edit'] = function (b) {
     var r = (LB.all || []).filter(function (x) { return x.key === b.dataset.k; })[0]; if (!r) return;
-    var F = X.field, p = LB.p, bag = r.bagian === 'AWAL' ? 'masuk awal' : 'pulang (akhir)';
-    X.modal({ title: 'Ubah lembur · ' + r.nama, body: '<p class="help" style="margin-bottom:10px">' + esc(X.dateLabel(r.tanggal)) + ' · lembur ' + bag + '. Perubahan dicatat (siapa, kapan, alasan) dan langsung memengaruhi payroll bila disetujui.</p>' +
-      '<div class="row2">' + F({ name: 'menit', label: 'Jumlah menit lembur', type: 'number', value: r.menit, required: true, help: 'Isi 0 untuk menghapus bagian lembur ini.' }) + F({ name: 'status', label: 'Status', type: 'select', value: r.status, options: [{ v: 'DISETUJUI', l: 'Disetujui' }, { v: 'DITOLAK', l: 'Ditolak' }, { v: 'PENDING', l: 'Menunggu persetujuan' }] }) + '</div>' +
-      F({ name: 'alasan', type: 'textarea', label: 'Alasan perubahan', required: true, placeholder: 'mis. jam lembur sebenarnya hanya 45 menit / persetujuan dibatalkan' }),
+    var rows = (LB.all || []).filter(function (x) { return x.id_absen === r.id_absen; }), A = rows.filter(function (x) { return x.bagian === 'AWAL'; })[0], K = rows.filter(function (x) { return x.bagian === 'AKHIR'; })[0];
+    var i0 = { masuk: r.masuk ? X.hm(r.masuk) : '', pulang: r.waktu_pulang ? X.hm(r.waktu_pulang) : '', aw: A ? A.menit : 0, ak: K ? K.menit : 0 };
+    X.modal({ title: 'Ubah lembur · ' + r.nama, body: '<p class="help" style="margin-bottom:10px">' + esc(X.dateLabel(r.tanggal)) + ' · jadwal ' + esc(r.jadwal_masuk) + '–' + esc(r.jadwal_pulang) + '. Semua perubahan dicatat (siapa, kapan, alasan) dan langsung memengaruhi payroll bila disetujui.</p>' +
+      lbForm({ masuk: i0.masuk, pulang: i0.pulang, aw: i0.aw, ak: i0.ak, stAw: A ? A.status : 'PENDING', stAk: K ? K.status : 'PENDING', alasanLem: K ? K.alasan : '' }),
       footer: '<button class="btn btn-g" data-close>Batal</button><button class="btn btn-p" id="lbes">Simpan</button>',
       onOpen: function (m) {
         m.$('#lbes').onclick = function () {
-          var f = X.readForm(m.el), mn = parseInt(f.menit, 10); if (isNaN(mn) || mn < 0) return X.toast('Isi jumlah menit (0 atau lebih).', 'warn'); if (!String(f.alasan || '').trim()) return X.toast('Alasan perubahan wajib diisi.', 'warn');
-          var bt = m.$('#lbes'); bt.disabled = true; bt.innerHTML = '<span class="spin"></span>Menyimpan…';
-          X.api('lembur.edit', { id_absen: r.id_absen, bagian: r.bagian, menit: mn, status: f.status, alasan: f.alasan }).then(function (res) {
-            bt.disabled = false; bt.innerHTML = 'Simpan'; if (!res.success) return X.toast(res.message, 'err');
-            m.close(); X.toast(res.message); X.invalidate('lbr:'); X.invalidate('hmon:'); X.invalidate('hrk:'); X.invalidate('pay'); lbPaint(true);
-          });
+          var f = X.readForm(m.el); if (!f.masuk) return X.toast('Jam masuk wajib diisi.', 'warn'); if (!String(f.alasan || '').trim()) return X.toast('Alasan perubahan wajib diisi.', 'warn');
+          if (f.lembur_penuh && !f.pulang) return X.toast('Lembur 1 hari penuh butuh jam pulang.', 'warn');
+          var s = function (v) { return v === undefined || v === null ? '' : String(v).trim(); }, jam = f.masuk !== i0.masuk || f.pulang !== i0.pulang || !!f.lembur_penuh;
+          var la = s(f.lembur_awal), lk = s(f.lembur_akhir), ca = la !== String(i0.aw), ck = lk !== String(i0.ak);
+          lbKirim(m, { id_karyawan: r.id_karyawan, tanggal: r.tanggal, masuk: f.masuk, pulang: f.pulang, id_shift: r.id_shift || undefined, lembur_penuh: !!f.lembur_penuh,
+            lembur_awal: ca ? la : (jam ? '' : String(i0.aw)), lembur_akhir: ck ? lk : (jam ? '' : String(i0.ak)),
+            status_awal: f.status_awal, status_akhir: f.status_akhir, alasan_lembur: f.alasan_lembur, alasan: f.alasan }, 'lbes');
+        };
+      } });
+  };
+  X.ACT['lb-tambah'] = function () {
+    var emps = pick().karyawan.filter(function (k) { return k.aktif && k.role !== 'MANAJEMEN' && (!LB.comp || k.id_perusahaan === LB.comp) && (!LB.cab || k.id_cabang === LB.cab); }).sort(function (a, b) { return a.nama < b.nama ? -1 : 1; });
+    X.modal({ title: 'Tambah lembur', body: '<p class="help" style="margin-bottom:10px">Pilih karyawan dan tanggal, isi jam masuk/pulang atau menit lembur. Bila karyawan sudah punya absensi pada tanggal itu, datanya akan diubah.</p>' + lbForm({ tambah: true, emps: emps, tgl: hrToday(), aw: '', ak: '' }),
+      footer: '<button class="btn btn-g" data-close>Batal</button><button class="btn btn-p" id="lbtb">Simpan</button>',
+      onOpen: function (mm) {
+        mm.$('#lbtb').onclick = function () {
+          var f = X.readForm(mm.el); if (!f.id_karyawan) return X.toast('Pilih karyawan.', 'warn'); if (!f.tanggal) return X.toast('Isi tanggal.', 'warn'); if (!f.masuk) return X.toast('Jam masuk wajib diisi.', 'warn'); if (!String(f.alasan || '').trim()) return X.toast('Alasan wajib diisi.', 'warn');
+          if (f.lembur_penuh && !f.pulang) return X.toast('Lembur 1 hari penuh butuh jam pulang.', 'warn');
+          lbKirim(mm, { id_karyawan: f.id_karyawan, tanggal: f.tanggal, masuk: f.masuk, pulang: f.pulang, lembur_penuh: !!f.lembur_penuh, lembur_awal: f.lembur_awal, lembur_akhir: f.lembur_akhir, status_awal: f.status_awal, status_akhir: f.status_akhir, alasan_lembur: f.alasan_lembur, alasan: f.alasan }, 'lbtb');
         };
       } });
   };
@@ -834,7 +867,7 @@
           X.api('lembur.hitungUlang', { periode: p, termasuk_disetujui: inc }).then(function (r) {
             if (!r.success) { mm.$('#rcbox').innerHTML = '<p class="muted">Gagal memuat.</p>'; return; }
             var rows = r.data.perubahan, f = function (x) { return Math.floor(x / 60) + ' j ' + (x % 60) + ' m'; };
-            mm.$('#rcbox').innerHTML = rows.length ? '<div style="max-height:260px;overflow:auto"><table class="t"><thead><tr><th>Karyawan</th><th>Tanggal</th><th class="num">Lama</th><th class="num">Baru</th></tr></thead><tbody>' + rows.map(function (x) { return '<tr><td>' + esc(x.nama) + '</td><td>' + esc(X.dateLabel(x.tanggal)) + '</td><td class="num">' + f(x.lama) + '</td><td class="num"><b>' + f(x.baru) + '</b></td></tr>'; }).join('') + '</tbody></table></div><p class="help" style="margin-top:8px">' + rows.length + ' absensi akan diubah.</p>' : '<p class="muted" style="text-align:center;padding:14px">Semua lembur sudah sesuai aturan terbaru.</p>';
+            mm.$('#rcbox').innerHTML = rows.length ? '<div style="max-height:260px;overflow:auto"><table class="t"><thead><tr><th>Karyawan</th><th>Tanggal</th><th class="num">Lembur lama</th><th class="num">Lembur baru</th><th class="num">Telat</th></tr></thead><tbody>' + rows.map(function (x) { return '<tr><td>' + esc(x.nama) + '</td><td>' + esc(X.dateLabel(x.tanggal)) + '</td><td class="num">' + f(x.lama) + '</td><td class="num"><b>' + f(x.baru) + '</b></td><td class="num">' + (x.telat_lama !== x.telat_baru ? x.telat_lama + ' → <b>' + x.telat_baru + '</b> m' : '–') + '</td></tr>'; }).join('') + '</tbody></table></div><p class="help" style="margin-top:8px">' + rows.length + ' absensi akan diubah.</p>' : '<p class="muted" style="text-align:center;padding:14px">Semua lembur sudah sesuai aturan terbaru.</p>';
             bt.disabled = !rows.length; bt.onclick = function () {
               bt.disabled = true; X.api('lembur.hitungUlang', { periode: p, termasuk_disetujui: inc, simpan: true }).then(function (r2) { if (!r2.success) { bt.disabled = false; return; } mm.close(); X.toast(r2.message); ['lbr:', 'hmon:', 'hrk:', 'hist:', 'pay'].forEach(function (k) { X.invalidate(k); }); LB.sel = {}; lbPaint(true); });
             };
@@ -850,6 +883,30 @@
       X.api('lembur.decide', { items: ids.map(function (id) { var q = id.split(':'); return { id_absen: q[0], bagian: q[1], keputusan: k }; }) }).then(function (res) {
         if (!res.success) return X.toast(res.message, 'err'); X.toast(res.message, res.data.gagal.length ? 'warn' : undefined); LB.sel = {}; X.invalidate('lbr:'); X.invalidate('hmon:'); X.invalidate('hrk:'); X.invalidate('pay'); lbPaint(true);
       });
+    });
+  };
+
+  /* ---------------------------------------------------------------- ATURAN ABSENSI & LEMBUR (Manajer: perusahaannya sendiri) */
+  var AT = { data: null, el: null };
+  function atCard(c) {
+    var F = X.field;
+    return '<div class="card" data-comp="' + esc(c.id_perusahaan) + '" style="margin-bottom:14px"><div class="card-h"><h3>' + esc(c.nama) + '</h3></div>' +
+      '<div class="row2">' + F({ name: 'toleransi_telat_menit', label: 'Toleransi telat (menit)', type: 'number', value: c.toleransi_telat_menit, help: 'Telat sampai batas ini tidak kena denda.' }) + F({ name: 'istirahat_menit', label: 'Istirahat (menit)', type: 'number', value: c.istirahat_menit, help: 'Dipakai untuk jam kerja efektif & tarif lembur karyawan harian.' }) + '</div>' +
+      '<div class="row2">' + F({ name: 'lembur_mulai_menit', label: 'Batas lembur pulang (menit)', type: 'number', value: c.lembur_mulai_menit, help: 'Lembur dihitung bila melewati batas ini (0 = tanpa batas).' }) + F({ name: 'lembur_awal_menit', label: 'Batas lembur masuk awal (menit)', type: 'number', value: c.lembur_awal_menit }) + '</div>' +
+      F({ name: 'lembur_awal_aktif', type: 'check', label: 'Hitung lembur masuk awal', value: c.lembur_awal_aktif }) +
+      F({ name: 'lembur_kompensasi_telat', type: 'check', label: 'Telat dikompensasi lembur pulang (lembur dikurangi menit telat hari itu; telat hilang bila tertutup)', value: c.lembur_kompensasi_telat }) +
+      F({ name: 'aturan_9jam', type: 'check', label: 'Aturan jam kerja penuh untuk semua karyawan (masuk awal + pulang tepat 9 jam = tanpa lembur, hadir penuh)', value: c.aturan_9jam }) +
+      '<div style="text-align:right;margin-top:10px"><button class="btn btn-p" data-act="at-save" data-id="' + esc(c.id_perusahaan) + '">Simpan</button></div></div>';
+  }
+  V.aturan = { render: function (el) {
+    AT.el = el; el.innerHTML = '<div class="page narrow-ish"><p class="muted" style="margin-bottom:12px">Pengaturan ini berlaku untuk perusahaan Anda. Setiap perubahan tercatat di log. Absen yang sudah tersimpan baru ikut aturan baru lewat <b>Hitung Ulang</b> di Persetujuan Lembur.</p><div id="atbody">' + X.skel(3, 70) + '</div></div>';
+    X.api('aturan.get', {}).then(function (r) { var b = $('#atbody'); if (!b) return; if (!r.success) { b.innerHTML = '<p class="muted">Gagal memuat.</p>'; return; } AT.data = r.data.perusahaan; b.innerHTML = AT.data.length ? AT.data.map(atCard).join('') : '<div class="card flat">' + X.empty('db', 'Tidak ada perusahaan', 'Akun Anda belum terhubung ke perusahaan.') + '</div>'; });
+  } };
+  X.ACT['at-save'] = function (b) {
+    var card = b.closest('[data-comp]'); if (!card) return; var f = X.readForm(card), n = function (v) { return parseInt(v, 10); };
+    b.disabled = true;
+    X.api('aturan.save', { id_perusahaan: b.dataset.id, toleransi_telat_menit: n(f.toleransi_telat_menit), istirahat_menit: n(f.istirahat_menit), lembur_mulai_menit: n(f.lembur_mulai_menit), lembur_awal_menit: n(f.lembur_awal_menit), lembur_awal_aktif: !!f.lembur_awal_aktif, lembur_kompensasi_telat: !!f.lembur_kompensasi_telat, aturan_9jam: !!f.aturan_9jam }).then(function (r) {
+      b.disabled = false; if (!r.success) return X.toast(r.message, 'err'); X.toast(r.message); ['lbr:', 'hmon:', 'hrk:'].forEach(function (k) { X.invalidate(k); });
     });
   };
 
