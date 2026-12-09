@@ -474,31 +474,65 @@
     };
     X.proxyCam(kind, { nama: r.nama, id: r.id_karyawan, org: r.perusahaan + ' · ' + r.cabang, cb: function (photo) { send(photo, ''); } });
   };
-  X.ACT['hm-edit'] = function (b) {
-    var r = (HM.data ? HM.data.rows : []).filter(function (x) { return x.id_karyawan === b.dataset.id; })[0]; if (!r) return;
-    var shs = pick().shift.filter(function (x) { return x.id_perusahaan === r.id_perusahaan && (x.id_cabang === 'ALL' || x.id_cabang === r.id_cabang); });
+  /* Form Ubah/Isi absensi (dipakai dari Monitor Absen dan dari rincian Rekap). ctx: {id_karyawan, nama, id_perusahaan, id_cabang, tanggal, r: rekaman, jadwal: {masuk,pulang}, after: fn} */
+  function absEdit(ctx) {
+    var r = ctx.r || {}, j = ctx.jadwal || {}, ada = !!r.id_absen;
+    var shs = pick().shift.filter(function (x) { return x.id_perusahaan === ctx.id_perusahaan && (x.id_cabang === 'ALL' || x.id_cabang === ctx.id_cabang); });
     var shOpts = shs.length ? shs.map(function (x) { return { v: x.id, l: x.nama }; }) : null;
-    var F = X.field;
-    X.modal({ title: (r.id_absen ? 'Ubah' : 'Isi') + ' absensi · ' + r.nama, body: '<p class="help" style="margin-bottom:10px">' + esc(X.dateLabel(HM.data.tanggal)) + ' · setiap perubahan dicatat (siapa, kapan, alasan).</p>' +
+    var F = X.field, tel = Number(r.menit_terlambat) || 0, lem = Number(r.menit_lembur) || 0, SLB = { PENDING: 'menunggu persetujuan', DISETUJUI: 'disetujui', DITOLAK: 'ditolak' };
+    var chips = [];
+    if (ada) {
+      if (tel) chips.push('<span class="badge b-warn">Terlambat ' + tel + ' mnt</span>');
+      if (r.pulang_awal) chips.push('<span class="badge b-warn">Setengah hari (pulang duluan)</span>');
+      if (r.lembur_penuh) chips.push('<span class="badge b-info">Lembur 1 hari penuh</span>');
+      else if (lem) chips.push('<span class="badge b-info">Lembur ' + lem + ' mnt' + (r.status_lembur ? ' · ' + (SLB[r.status_lembur] || r.status_lembur) : '') + '</span>');
+      if (!tel && !r.pulang_awal && !lem) chips.push('<span class="badge b-ok">Hari normal</span>');
+    }
+    var qa = function (k, label, hint) { return '<button type="button" class="btn btn-g btn-s" data-qa="' + k + '" title="' + esc(hint) + '">' + label + '</button>'; };
+    var acts = [];
+    if (ada) {
+      if (r.pulang_awal) acts.push(qa('setengah', 'Batalkan setengah hari', 'Hari ini dihitung 1 hari penuh'));
+      if (tel && j.masuk) acts.push(qa('telat', 'Hapus telat', 'Jam masuk disamakan dengan jadwal (' + j.masuk + ')'));
+      if (r.lembur_penuh) acts.push(qa('lpenuh', 'Batalkan lembur 1 hari', 'Kembali jadi hari kerja biasa'));
+      if (lem && !r.lembur_penuh) acts.push(qa('lembur', 'Hapus lembur', 'Lembur hari ini dikosongkan'));
+      if (j.masuk && j.pulang && (tel || r.pulang_awal || lem || r.lembur_penuh)) acts.push(qa('normal', 'Jadikan hari normal', 'Masuk & pulang sesuai jadwal ' + j.masuk + '–' + j.pulang + ', tanpa telat/setengah hari/lembur'));
+    }
+    var quick = acts.length ? '<div class="card flat" style="padding:10px 12px;margin-bottom:12px"><div class="lbl" style="margin-bottom:6px">PERBAIKAN CEPAT <span class="muted" style="font-weight:400;text-transform:none">· mengisi form di bawah, periksa lalu Simpan</span></div><div style="display:flex;flex-wrap:wrap;gap:6px">' + acts.join('') + '</div></div>' : '';
+    X.modal({ title: (ada ? 'Ubah' : 'Isi') + ' absensi · ' + ctx.nama, body: '<p class="help" style="margin-bottom:8px">' + esc(X.dateLabel(ctx.tanggal)) + (j.masuk ? ' · jadwal ' + esc(j.masuk) + '–' + esc(j.pulang) : '') + ' · setiap perubahan dicatat (siapa, kapan, alasan).</p>' +
+      (chips.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"><span class="muted" style="font-size:12px;align-self:center">Saat ini:</span>' + chips.join('') + '</div>' : '') + quick +
       '<div class="row2">' + F({ name: 'masuk', label: 'Jam masuk', type: 'time', required: true, value: r.waktu_masuk ? X.hm(r.waktu_masuk) : '' }) + F({ name: 'pulang', label: 'Jam pulang', type: 'time', value: r.waktu_pulang ? X.hm(r.waktu_pulang) : '', help: 'Kosongkan bila belum pulang.' }) + '</div>' +
       (shOpts ? F({ name: 'id_shift', label: 'Shift', type: 'select', value: r.shift || shOpts[0].v, options: shOpts }) : '') +
       F({ name: 'pulang_awal', type: 'check', label: 'Pulang duluan (absen dihitung setengah hari)', value: !!r.pulang_awal }) +
       F({ name: 'alasan', type: 'textarea', label: 'Alasan perubahan', required: true, placeholder: 'mis. lupa absen / HP rusak / koreksi dari kepala toko' }) +
       '<div class="lbl" style="margin:12px 0 6px">LEMBUR (bila ada)</div>' +
-      '<div class="row2">' + F({ name: 'lembur_awal', type: 'number', label: 'Lembur masuk awal (menit)', value: r.id_absen ? (r.menit_awal || 0) : '', placeholder: 'otomatis' }) + F({ name: 'lembur_akhir', type: 'number', label: 'Lembur pulang (menit)', value: r.id_absen ? (r.menit_akhir || 0) : '', placeholder: 'otomatis' }) + '</div><p class="help" style="margin:-4px 0 8px">Isi/ubah menit untuk input lembur manual. Kosongkan (atau biarkan) agar dihitung otomatis dari jam masuk &amp; pulang.</p>' + F({ name: 'lembur_penuh', type: 'check', label: 'Jadikan 1 hari penuh sebagai lembur (sesuai jam kerja absensi: masuk → pulang; hari ini tidak dihitung hadir)', value: !!r.lembur_penuh }) + F({ name: 'alasan_lembur', label: 'Alasan lembur', value: r.alasan_lembur || '', placeholder: 'diisi bila pulang melewati jam kerja' }) +
+      '<div class="row2">' + F({ name: 'lembur_awal', type: 'number', label: 'Lembur masuk awal (menit)', value: ada ? (r.menit_awal || 0) : '', placeholder: 'otomatis' }) + F({ name: 'lembur_akhir', type: 'number', label: 'Lembur pulang (menit)', value: ada ? (r.menit_akhir || 0) : '', placeholder: 'otomatis' }) + '</div><p class="help" style="margin:-4px 0 8px">Isi/ubah menit untuk input lembur manual. Kosongkan (atau biarkan) agar dihitung otomatis dari jam masuk &amp; pulang.</p>' + F({ name: 'lembur_penuh', type: 'check', label: 'Jadikan 1 hari penuh sebagai lembur (sesuai jam kerja absensi: masuk → pulang; hari ini tidak dihitung hadir)', value: !!r.lembur_penuh }) + F({ name: 'alasan_lembur', label: 'Alasan lembur', value: r.alasan_lembur || '', placeholder: 'diisi bila pulang melewati jam kerja' }) +
       (can('can_approve_lembur') ? F({ name: 'setujui', type: 'check', label: 'Setujui lembur sekaligus', value: r.status_lembur === 'DISETUJUI' }) : '<p class="help">Lembur hasil koreksi menunggu persetujuan.</p>'),
       footer: '<button class="btn btn-g" data-close>Batal</button><button class="btn btn-p" id="hmsv">Simpan</button>',
       onOpen: function (m) {
+        var force = false, setV = function (n, v) { var e = m.$('[name=' + n + ']'); if (!e) return; if (e.type === 'checkbox') e.checked = !!v; else e.value = v; }, isi = function (t) { var a = m.$('[name=alasan]'); if (a && !String(a.value).trim()) a.value = t; };
+        var Q = {
+          setengah: function () { setV('pulang_awal', false); isi('Koreksi: setengah hari dibatalkan, dihitung 1 hari penuh'); },
+          telat: function () { setV('masuk', j.masuk); isi('Koreksi: keterlambatan dihapus'); },
+          lpenuh: function () { setV('lembur_penuh', false); setV('lembur_awal', ''); setV('lembur_akhir', ''); isi('Koreksi: lembur 1 hari penuh dibatalkan'); },
+          lembur: function () { force = true; setV('lembur_penuh', false); setV('lembur_awal', 0); setV('lembur_akhir', 0); setV('alasan_lembur', ''); isi('Koreksi: lembur dihapus'); },
+          normal: function () { force = true; setV('masuk', j.masuk); setV('pulang', j.pulang); setV('pulang_awal', false); setV('lembur_penuh', false); setV('lembur_awal', 0); setV('lembur_akhir', 0); setV('alasan_lembur', ''); isi('Koreksi: hari normal sesuai jadwal'); }
+        };
+        X.$$('[data-qa]', m.el).forEach(function (bt) { bt.onclick = function () { Q[bt.dataset.qa](); bt.disabled = true; X.toast('Sudah diisikan ke form — periksa lalu tekan Simpan.', 'info'); var sv = m.$('#hmsv'); if (sv) sv.focus(); }; });
         m.$('#hmsv').onclick = function () {
           var f = X.readForm(m.el); if (!f.masuk) return X.toast('Jam masuk wajib diisi.', 'warn'); if (!String(f.alasan || '').trim()) return X.toast('Alasan perubahan wajib diisi.', 'warn'); if (f.lembur_penuh && !f.pulang) return X.toast('Lembur 1 hari penuh butuh jam pulang.', 'warn');
           var bt = m.$('#hmsv'); bt.disabled = true; bt.innerHTML = '<span class="spin"></span>Menyimpan…';
-          var a0 = r.id_absen ? String(r.menit_awal || 0) : '', k0 = r.id_absen ? String(r.menit_akhir || 0) : '', la = String(f.lembur_awal === undefined || f.lembur_awal === null ? '' : f.lembur_awal).trim(), lk = String(f.lembur_akhir === undefined || f.lembur_akhir === null ? '' : f.lembur_akhir).trim();
-          X.api('absen.edit', { lembur_penuh: !!f.lembur_penuh, lembur_awal: la !== a0 ? la : '', lembur_akhir: lk !== k0 ? lk : '', id_karyawan: r.id_karyawan, tanggal: HM.data.tanggal, masuk: f.masuk, pulang: f.pulang, id_shift: f.id_shift, alasan: f.alasan, alasan_lembur: f.alasan_lembur, setujui: !!f.setujui, pulang_awal: !!f.pulang_awal, alasan_pulang: f.pulang_awal ? (r.alasan_pulang_awal || f.alasan) : '' }).then(function (res) {
+          var a0 = ada ? String(r.menit_awal || 0) : '', k0 = ada ? String(r.menit_akhir || 0) : '', la = String(f.lembur_awal === undefined || f.lembur_awal === null ? '' : f.lembur_awal).trim(), lk = String(f.lembur_akhir === undefined || f.lembur_akhir === null ? '' : f.lembur_akhir).trim();
+          X.api('absen.edit', { lembur_penuh: !!f.lembur_penuh, lembur_awal: force || la !== a0 ? la : '', lembur_akhir: force || lk !== k0 ? lk : '', id_karyawan: ctx.id_karyawan, tanggal: ctx.tanggal, masuk: f.masuk, pulang: f.pulang, id_shift: f.id_shift, alasan: f.alasan, alasan_lembur: f.alasan_lembur, setujui: !!f.setujui, pulang_awal: !!f.pulang_awal, alasan_pulang: f.pulang_awal ? (r.alasan_pulang_awal || f.alasan) : '' }).then(function (res) {
             bt.disabled = false; bt.innerHTML = 'Simpan'; if (!res.success) return X.toast(res.message, 'err');
-            m.close(); X.toast(res.message); X.invalidate('hmon:'); X.invalidate('hrk:'); X.invalidate('lbr:'); HM.data = null; hmPaint(true);
+            m.close(); X.toast(res.message); X.invalidate('hmon:'); X.invalidate('hrk:'); X.invalidate('lbr:'); X.invalidate('hist:'); if (ctx.after) ctx.after();
           });
         };
       } });
+  }
+  X.ACT['hm-edit'] = function (b) {
+    var r = (HM.data ? HM.data.rows : []).filter(function (x) { return x.id_karyawan === b.dataset.id; })[0]; if (!r) return;
+    var jm = /(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/.exec(r.jadwal_ket || ''), jd = r.jadwal_masuk ? { masuk: r.jadwal_masuk, pulang: r.jadwal_pulang } : (jm ? { masuk: jm[1], pulang: jm[2] } : {});
+    absEdit({ id_karyawan: r.id_karyawan, nama: r.nama, id_perusahaan: r.id_perusahaan, id_cabang: r.id_cabang, tanggal: HM.data.tanggal, r: r, jadwal: jd, after: function () { HM.data = null; hmPaint(true); } });
   };
   X.ACT['hm-foto'] = function (b) {
     var id = b.dataset.id, mk = function (j, ada) { return '<div style="text-align:center"><div class="lbl" style="margin-bottom:6px">' + (j === 'IN' ? 'MASUK' : 'PULANG') + '</div>' + (ada ? '<div class="sk" data-ph="' + j + '" style="height:200px;border-radius:12px"></div>' : '<div class="muted" style="height:200px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:12px">Tidak ada foto</div>') + '</div>'; };
@@ -736,9 +770,9 @@
   function hrList() { var q = HR.q.toLowerCase().trim(); return (HR.data ? HR.data.rows : []).filter(function (r) { return !q || (r.nama + ' ' + r.jabatan).toLowerCase().indexOf(q) >= 0; }); }
   function hrBody() {
     if (!HR.data) return X.skel(6, 52);
-    var rows = hrList(), tot = rows.reduce(function (a, r) { a.h += r.hadir; a.t += r.telat; a.m += r.menitTelat; a.l += r.jamLembur; return a; }, { h: 0, t: 0, m: 0, l: 0 });
+    var rows = hrList(), tot = rows.reduce(function (a, r) { a.h += r.hadir; a.t += r.telat; a.m += r.menitTelat; a.l += r.jamLembur; a.p += r.jamPending || 0; return a; }, { h: 0, t: 0, m: 0, l: 0, p: 0 });
     return '<div class="card flat" style="padding:0;overflow:hidden"><div style="overflow:auto;max-height:70vh"><table class="t"><thead><tr><th>Karyawan</th><th>Cabang</th><th class="num">Hari Hadir</th><th class="num">Izin</th><th class="num">Sakit</th><th class="num">Telat (kali)</th><th class="num">Menit Telat</th><th class="num">Lembur (jam)</th><th class="num">Lupa Pulang</th></tr></thead><tbody>' +
-      (rows.length ? rows.map(function (r) { return '<tr data-act="hr-detail" data-id="' + esc(r.id_karyawan) + '" data-n="' + esc(r.nama) + '" style="cursor:pointer"><td><b>' + esc(r.nama) + '</b><div class="muted" style="font-size:12px">' + esc(r.jabatan) + '</div></td><td>' + esc(r.cabang) + '</td><td class="num mono">' + r.hadir + '</td><td class="num mono">' + (r.izin || 0) + '</td><td class="num mono">' + (r.sakit || 0) + '</td><td class="num mono">' + (r.telat ? '<span class="badge b-warn">' + r.telat + '</span>' : '0') + '</td><td class="num mono">' + r.menitTelat + '</td><td class="num mono">' + r.jamLembur + '</td><td class="num mono">' + (r.lupaPulang ? '<span class="badge b-bad">' + r.lupaPulang + '</span>' : '0') + '</td></tr>'; }).join('') + '<tr style="font-weight:700"><td colspan="2">Total</td><td class="num mono">' + tot.h + '</td><td></td><td></td><td class="num mono">' + tot.t + '</td><td class="num mono">' + tot.m + '</td><td class="num mono">' + Math.round(tot.l * 10) / 10 + '</td><td></td></tr>' : '<tr><td colspan="9" class="muted" style="text-align:center;padding:24px">Tidak ada data.</td></tr>') + '</tbody></table></div></div><p class="help" style="margin-top:8px">Klik baris untuk melihat rincian harian karyawan.</p>';
+      (rows.length ? rows.map(function (r) { return '<tr data-act="hr-detail" data-id="' + esc(r.id_karyawan) + '" data-n="' + esc(r.nama) + '" style="cursor:pointer"><td><b>' + esc(r.nama) + '</b><div class="muted" style="font-size:12px">' + esc(r.jabatan) + '</div></td><td>' + esc(r.cabang) + '</td><td class="num mono">' + r.hadir + '</td><td class="num mono">' + (r.izin || 0) + '</td><td class="num mono">' + (r.sakit || 0) + '</td><td class="num mono">' + (r.telat ? '<span class="badge b-warn">' + r.telat + '</span>' : '0') + '</td><td class="num mono">' + r.menitTelat + '</td><td class="num mono">' + r.jamLembur + (r.jamPending ? ' <span class="badge b-warn" title="Lembur menunggu persetujuan, belum masuk hitungan">+' + r.jamPending + ' menunggu</span>' : '') + '</td><td class="num mono">' + (r.lupaPulang ? '<span class="badge b-bad">' + r.lupaPulang + '</span>' : '0') + '</td></tr>'; }).join('') + '<tr style="font-weight:700"><td colspan="2">Total</td><td class="num mono">' + tot.h + '</td><td></td><td></td><td class="num mono">' + tot.t + '</td><td class="num mono">' + tot.m + '</td><td class="num mono">' + Math.round(tot.l * 10) / 10 + (tot.p ? ' <span class="badge b-warn">+' + Math.round(tot.p * 10) / 10 + ' menunggu</span>' : '') + '</td><td></td></tr>' : '<tr><td colspan="9" class="muted" style="text-align:center;padding:24px">Tidak ada data.</td></tr>') + '</tbody></table></div></div><p class="help" style="margin-top:8px">Klik baris untuk melihat rincian harian karyawan.</p>';
   }
   function hrPaint(force) {
     var el = HR.el; if (!el) return; el.innerHTML = '<div class="page"><div id="hrbar">' + hrBar() + '</div><div id="hrbody">' + hrBody() + '</div></div>'; hrBind();
@@ -756,17 +790,35 @@
   X.ACT['hr-csv'] = function () {
     var rows = hrList(); if (!rows.length) return X.toast('Tidak ada data.', 'warn');
     var q = function (v) { return '"' + String(v === undefined ? '' : v).replace(/"/g, '""') + '"'; };
-    var csv = ['Nama,Jabatan,Cabang,Hari Hadir,Izin,Sakit,Telat (kali),Menit Telat,Lembur (jam),Lupa Pulang'].concat(rows.map(function (r) { return [q(r.nama), q(r.jabatan), q(r.cabang), r.hadir, r.izin || 0, r.sakit || 0, r.telat, r.menitTelat, r.jamLembur, r.lupaPulang].join(','); })).join('\n');
+    var csv = ['Nama,Jabatan,Cabang,Hari Hadir,Izin,Sakit,Telat (kali),Menit Telat,Lembur Disetujui (jam),Lembur Menunggu (jam),Lupa Pulang'].concat(rows.map(function (r) { return [q(r.nama), q(r.jabatan), q(r.cabang), r.hadir, r.izin || 0, r.sakit || 0, r.telat, r.menitTelat, r.jamLembur, r.jamPending || 0, r.lupaPulang].join(','); })).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'rekap-absensi-' + HR.p + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   };
+  var HRD = { rows: [], emp: null };
   X.ACT['hr-detail'] = function (b) {
-    var id = b.dataset.id, p = HR.p;
+    var id = b.dataset.id, p = HR.p, emp = (HR.data ? HR.data.rows : []).filter(function (x) { return x.id_karyawan === id; })[0] || { id_karyawan: id, nama: b.dataset.n };
+    HRD.emp = emp;
     X.modal({ title: b.dataset.n + ' · ' + X.periodeLabel(p), wide: true, body: '<div id="hrdet">' + X.skel(4, 44) + '</div>', footer: '<button class="btn btn-g" data-close>Tutup</button>', onOpen: function (m) {
-      X.api('absen.history', { periode: p, id_karyawan: id }, { quiet: true }).then(function (r) {
-        var box = m.$('#hrdet'); if (!box) return; if (!r.success) { box.innerHTML = '<p class="muted">' + esc(r.message) + '</p>'; return; }
-        var rows = r.data.rows;
-        box.innerHTML = rows.length ? '<table class="t"><thead><tr><th>Tanggal</th><th>Jadwal</th><th>Masuk</th><th>Pulang</th><th class="num">Telat</th><th>Status</th></tr></thead><tbody>' + rows.map(function (x) { return '<tr><td>' + esc(X.dateLabel(x.tanggal)) + '</td><td class="mono">' + esc(x.jadwal_masuk) + '–' + esc(x.jadwal_pulang) + '</td><td class="mono">' + X.hm(x.waktu_masuk) + '</td><td class="mono">' + (x.waktu_pulang ? X.hm(x.waktu_pulang) : '<span class="badge b-bad">belum</span>') + '</td><td class="num mono">' + (x.menit_terlambat ? x.menit_terlambat + ' mnt' : '–') + '</td><td><span class="badge ' + (x.menit_terlambat ? 'b-warn' : 'b-ok') + '">' + (x.menit_terlambat ? 'Terlambat' : 'Hadir') + '</span></td></tr>'; }).join('') + '</tbody></table>' : '<p class="muted">Belum ada absensi pada periode ini.</p>';
-      });
+      var SLB2 = { PENDING: ['Menunggu', 'b-warn'], DISETUJUI: ['Disetujui', 'b-ok'], DITOLAK: ['Ditolak', 'b-bad'] };
+      var load = function () {
+        X.api('absen.history', { periode: p, id_karyawan: id }, { quiet: true }).then(function (r) {
+          var box = m.$('#hrdet'); if (!box) return; if (!r.success) { box.innerHTML = '<p class="muted">' + esc(r.message) + '</p>'; return; }
+          var rows = r.data.rows.slice().sort(function (a, c) { return a.tanggal < c.tanggal ? -1 : 1; }); HRD.rows = rows;
+          box.innerHTML = rows.length ? '<div style="overflow:auto;max-height:62vh"><table class="t"><thead><tr><th>Tanggal</th><th>Jadwal</th><th>Masuk</th><th>Pulang</th><th class="num">Telat</th><th class="num">Lembur</th><th>Keterangan</th>' + (canEdit() ? '<th></th>' : '') + '</tr></thead><tbody>' + rows.map(function (x, i) {
+            var lm = Number(x.menit_lembur) || 0, st = SLB2[x.status_lembur], ket = [];
+            if (x.pulang_awal) ket.push('<span class="badge b-warn" title="' + esc(x.alasan_pulang_awal || '') + '">Setengah hari</span>'); if (x.lembur_penuh) ket.push('<span class="badge b-info">Lembur 1 hari</span>'); if (x.menit_terlambat) ket.push('<span class="badge b-warn">Terlambat</span>'); if (!ket.length) ket.push('<span class="badge b-ok">Hadir</span>');
+            return '<tr><td>' + esc(X.dateLabel(x.tanggal)) + '</td><td class="mono">' + esc(x.jadwal_masuk) + '–' + esc(x.jadwal_pulang) + '</td><td class="mono">' + X.hm(x.waktu_masuk) + '</td><td class="mono">' + (x.waktu_pulang ? X.hm(x.waktu_pulang) : '<span class="badge b-bad">belum</span>') + '</td><td class="num mono">' + (x.menit_terlambat ? x.menit_terlambat + ' mnt' : '–') + '</td><td class="num mono">' + (lm ? lm + ' mnt' + (st ? ' <span class="badge ' + st[1] + '">' + st[0] + '</span>' : '') : '–') + '</td><td>' + ket.join(' ') + '</td>' + (canEdit() ? '<td><button class="btn btn-g btn-s" data-hrd-edit="' + i + '">' + ico('edit', 'sm') + 'Ubah</button></td>' : '') + '</tr>';
+          }).join('') + '</tbody></table></div>' : '<p class="muted">Belum ada absensi pada periode ini.</p>';
+          X.$$('[data-hrd-edit]', box).forEach(function (bt) {
+            bt.onclick = function () {
+              var x = HRD.rows[+bt.dataset.hrdEdit];
+              absEdit({ id_karyawan: id, nama: emp.nama, id_perusahaan: emp.id_perusahaan, id_cabang: emp.id_cabang, tanggal: x.tanggal, jadwal: { masuk: x.jadwal_masuk, pulang: x.jadwal_pulang },
+                r: { id_absen: x.id, waktu_masuk: x.waktu_masuk, waktu_pulang: x.waktu_pulang, shift: x.id_shift, pulang_awal: x.pulang_awal, alasan_pulang_awal: x.alasan_pulang_awal, menit_terlambat: x.menit_terlambat, menit_lembur: x.menit_lembur, menit_awal: x.menit_awal, menit_akhir: x.menit_akhir, status_lembur: x.status_lembur, lembur_penuh: x.lembur_penuh, alasan_lembur: x.alasan_lembur },
+                after: function () { box.innerHTML = X.skel(4, 44); load(); HR.data = null; hrPaint(true); } });
+            };
+          });
+        });
+      };
+      load();
     } });
   };
 
@@ -980,18 +1032,22 @@
   }
   function atInfo() {
     var d = AT.data; if (!d) return 'Memuat…';
-    return '<b>' + X.periodeLabel(AM.p) + '</b>: ' + d.dim + ' hari, ' + d.minggu + ' hari Minggu libur → <b>' + d.normal + ' hari kerja normal</b>. Isi <b>hari masuk</b> per karyawan; kelebihan di atas ' + d.normal + ' hari otomatis jadi lembur penuh (jam kerja sehari: otomatis dari jadwal − istirahat, atau isi manual di kolom "Jam kerja sehari"). Isian lembur tambahan, terlambat, dan istirahat bersifat opsional. Hanya baris yang diubah yang disimpan; absen manual lama bulan ini diganti, absen asli (foto) tidak diubah.';
+    return '<b>' + X.periodeLabel(AM.p) + '</b>: ' + d.dim + ' hari, ' + d.minggu + ' hari Minggu libur → <b>' + d.normal + ' hari kerja normal</b>. Isi <b>hari masuk</b> per karyawan; kelebihan di atas ' + d.normal + ' hari otomatis jadi lembur penuh (jam kerja sehari: otomatis dari jadwal − istirahat, atau isi manual di kolom "Jam kerja sehari"). Isian lembur tambahan, terlambat, dan istirahat bersifat opsional. Hanya baris yang diubah yang disimpan; absen manual lama bulan ini diganti, absen asli (foto) tidak diubah. <b>Total lembur</b> = disetujui + menunggu; Rekap Absen &amp; gaji hanya menghitung yang <b>disetujui</b> (lihat kolom Status lembur).';
+  }
+  function atSl(r) {
+    if (!r.setuju && !r.pend) return '<span class="muted">–</span>';
+    return (r.setuju ? '<span class="badge b-ok">Disetujui ' + hj(r.setuju) + '</span> ' : '') + (r.pend ? '<span class="badge b-warn" title="Belum masuk Rekap Absen & gaji sebelum disetujui">Menunggu ' + hj(r.pend) + '</span>' : '');
   }
   function atRowHtml(r, i) {
     var c = atCalc(r), inp = function (f, w, extra) { return '<td class="num"><input class="inp ati' + (String(atNum(r[f])) !== String(r.o[f]) ? ' dirty' : '') + '" data-f="' + f + '" type="number" inputmode="decimal" min="0" ' + (extra || '') + ' style="width:' + w + 'px;min-height:34px;padding:5px 8px;text-align:right;font-family:var(--mono)" value="' + esc(r[f] === 0 || r[f] === '0' ? '' : r[f]) + '" placeholder="0" aria-label="' + f + ' ' + esc(r.nama) + '"></td>'; };
     return '<tr data-i="' + i + '" data-q="' + esc((r.nama + ' ' + r.cabang).toLowerCase()) + '"><td class="muted">' + (i + 1) + '</td><td><b>' + esc(r.nama) + '</b><div class="muted" style="font-size:11px">' + esc(r.cabang) + (r.harian ? ' · harian' : '') + (r.real ? ' · ' + r.real + ' absen asli' : '') + '</div></td><td class="mono muted" style="font-size:12px">' + esc(r.jadwal) + '</td>' +
       inp('hari', 72, 'max="31" step="1"') + inp('lem', 84, 'step="0.5"') + inp('telH', 72, 'max="31" step="1"') + inp('telM', 84, 'step="1"') +
-      '<td class="num mono at-oto">' + (c.oto ? hj(c.oto) : '-') + '</td><td class="num mono at-tot"><b>' + (c.total ? hj(c.total) : '-') + '</b></td><td class="at-st">' + (atDirty(r) ? '<span class="badge b-warn">diubah</span>' : '') + '</td></tr>';
+      '<td class="num mono at-oto">' + (c.oto ? hj(c.oto) : '-') + '</td><td class="num mono at-tot"><b>' + (c.total ? hj(c.total) : '-') + '</b></td><td class="at-sl" style="font-size:12px">' + atSl(r) + '</td><td class="at-st">' + (atDirty(r) ? '<span class="badge b-warn">diubah</span>' : '') + '</td></tr>';
   }
   function atTable() {
     if (!AT.data) return X.skel(8, 44);
     if (!AT.rows.length) return '<div class="card flat">' + X.empty('users', 'Tidak ada karyawan', 'Ubah filter perusahaan / cabang.') + '</div>';
-    return '<div class="card flat" style="padding:0;overflow:hidden"><div style="overflow:auto;max-height:66vh"><table class="t" id="att"><thead><tr><th>No</th><th>Karyawan</th><th>Jadwal</th><th class="num">Hari masuk</th><th class="num">Lembur tambahan (jam)</th><th class="num">Terlambat (hari)</th><th class="num">Terlambat (menit)</th><th class="num">Lembur otomatis</th><th class="num">Total lembur</th><th></th></tr></thead><tbody>' + AT.rows.map(atRowHtml).join('') + '</tbody></table></div></div>';
+    return '<div class="card flat" style="padding:0;overflow:hidden"><div style="overflow:auto;max-height:66vh"><table class="t" id="att"><thead><tr><th>No</th><th>Karyawan</th><th>Jadwal</th><th class="num">Hari masuk</th><th class="num">Lembur tambahan (jam)</th><th class="num">Terlambat (hari)</th><th class="num">Terlambat (menit)</th><th class="num">Lembur otomatis</th><th class="num">Total lembur</th><th>Status lembur (tersimpan)</th><th></th></tr></thead><tbody>' + AT.rows.map(atRowHtml).join('') + '</tbody></table></div></div>';
   }
   function atLoad() {
     AT.data = null; AT.rows = []; atRepaint();
@@ -1002,7 +1058,7 @@
       AT.rows = r.data.rows.map(function (x) {
         var kerja = atKerja(x.durasi_menit, AT.init.ist, AT.init.jk), lebih = (AT.opt.auto && !x.harian) ? Math.max(0, x.hadir - r.data.normal) : 0, tam = Math.max(0, x.lembur_menit - lebih * kerja);
         var o = { hari: x.hadir, lem: tam ? Math.round(tam / 6) / 10 : 0, telH: x.telat_hari, telM: x.telat_menit };
-        return { id: x.id_karyawan, nama: x.nama, cabang: x.cabang, harian: x.harian, durasi: x.durasi_menit, jadwal: x.jadwal, real: x.real, o: o, hari: o.hari, lem: o.lem, telH: o.telH, telM: o.telM };
+        return { setuju: x.lembur_setuju || 0, pend: x.lembur_pending || 0, id: x.id_karyawan, nama: x.nama, cabang: x.cabang, harian: x.harian, durasi: x.durasi_menit, jadwal: x.jadwal, real: x.real, o: o, hari: o.hari, lem: o.lem, telH: o.telH, telM: o.telM };
       });
       atRepaint();
     });
