@@ -1020,7 +1020,7 @@
     var bar = '<div class="toolbar" style="gap:8px"><div style="display:flex;align-items:center;gap:6px"><button class="btn btn-g btn-s" data-act="am-prev" aria-label="Bulan sebelumnya">' + ico('chevL', 'sm') + '</button><b style="min-width:132px;text-align:center">' + X.periodeLabel(AM.p) + '</b><button class="btn btn-g btn-s" data-act="am-next" aria-label="Bulan berikutnya" ' + (AM.p >= X.periodeNow() ? 'disabled' : '') + '>' + ico('chevR', 'sm') + '</button></div>' +
       selHtml('amcomp', [{ v: '', l: 'Semua perusahaan' }].concat(compOptions()), AM.comp, 190) + '<span id="amcabw">' + cabSel('amcab', AM.comp, AM.cab) + '</span>' +
       '<div class="search grow" style="min-width:160px"><span>' + ico('search', 'sm') + '</span><input class="inp" id="atq" placeholder="Cari nama / cabang…" value="' + esc(AT.q) + '" aria-label="Cari"></div>' +
-      (atLebihIds().length ? '<button class="btn btn-g" data-act="at-lebih-all" title="Hari di atas hari kerja normal (dari absen asli) dijadikan lembur 1 hari penuh">Jadikan lembur otomatis (' + atLebihIds().length + ')</button> ' : '') + '<button class="btn btn-p" id="atsave" data-act="at-save" ' + (n ? '' : 'disabled') + '>' + ico('check', 'sm') + 'Simpan' + (n ? ' (' + n + ')' : '') + '</button></div>';
+      '<button class="btn btn-g" data-act="at-lebih-all" ' + (atLebihIds().length ? '' : 'disabled ') + 'title="Hari di atas hari kerja normal (dari absen asli) dijadikan lembur 1 hari penuh">Jadikan lembur otomatis (' + atLebihIds().length + ')</button> ' + '<button class="btn btn-p" id="atsave" data-act="at-save" ' + (n ? '' : 'disabled') + '>' + ico('check', 'sm') + 'Simpan' + (n ? ' (' + n + ')' : '') + '</button></div>';
     var seg = '<div class="toolbar"><div class="seg" role="tablist"><button role="tab" class="on" data-act="am-mode" data-m="total">Total Sebulan</button><button role="tab" data-act="am-mode" data-m="hari">Per Hari</button></div></div>';
     var opt = '<div class="card" style="margin-bottom:12px;padding:12px 14px"><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">' +
       '<label class="chk"><input type="checkbox" id="atauto" ' + (AT.opt.auto ? 'checked' : '') + '><span>Libur tiap Minggu: hari masuk di atas hari kerja normal = lembur 1 hari penuh</span></label>' +
@@ -1054,7 +1054,10 @@
   X.ACT['at-lebih-all'] = function (b) { atLebihRun(atLebihIds(), b); };
   function atWarn(r) {
     var lebih = AT.opt.auto && !r.harian && AT.data ? Math.max(0, Math.floor(atNum(r.o.hari)) - AT.data.normal) : 0, kerja = atKerja(r.durasi, Math.max(0, Math.floor(atNum(AT.opt.ist))), AT.opt.jk);
-    if (!atNeedLebih(r, lebih, kerja)) return '';
+    if (!atNeedLebih(r, lebih, kerja)) {   // tombol tetap tampil (nonaktif) bila tidak ada hari lebih
+      if (!r.real || r.harian || !AT.opt.auto || !AT.data || Math.floor(atNum(r.o.hari)) > r.real) return '';
+      return '<div class="help" style="margin-top:4px">Hadir ' + r.o.hari + ' hari, hari kerja normal ' + AT.data.normal + (lebih ? '.' : ': tidak ada hari lebih.') + '</div><button class="btn btn-g btn-s" style="margin-top:6px" disabled>Jadikan lembur otomatis</button>';
+    }
     return '<div class="help" style="margin-top:4px;color:var(--warn,#b45309)">Hadir ' + r.o.hari + ' hari, ' + lebih + ' hari di atas hari kerja normal, tetapi lembur tersimpan baru ' + hj(r.saved || 0) + '. Hari lebih itu berasal dari absen asli (foto).</div><button class="btn btn-g btn-s" style="margin-top:6px" data-act="at-lebih" data-id="' + esc(r.id) + '">Jadikan lembur otomatis</button>';
   }
   function atSl(r) {
