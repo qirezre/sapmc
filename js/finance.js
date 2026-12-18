@@ -129,8 +129,8 @@
     var us = B.data.units, rows = B.data.rows;
     var uh = '<div class="card flat" style="padding:0;overflow:hidden;margin-bottom:14px"><div class="card-h" style="padding:14px 16px 0"><h3>Total Bonus ' + X.periodeLabel(B.p) + '</h3></div><div style="overflow:auto"><table class="t" style="min-width:560px"><thead><tr><th>Cabang / Perusahaan</th><th class="num">Total Bonus (Rp)</th><th class="num">Σ Persen</th><th class="num">Terbagi (Rp)</th><th>Status</th></tr></thead><tbody>' +
       us.map(function (u) { var v = uTotal(u); return '<tr><td><b>' + esc(u.nama) + '</b>' + (u.tipe === 'PERUSAHAAN' ? '<div class="muted" style="font-size:11px">dipakai karyawan yang cabangnya belum punya total</div>' : '') + '</td><td class="num"><input class="inp mi' + (B.du[u.key] !== undefined ? ' dirty' : '') + '" style="width:150px;text-align:right;font-family:var(--mono);margin-left:auto" type="number" min="0" step="100000" inputmode="numeric" data-rp="1" placeholder="kosong" data-bu="' + esc(u.key) + '" value="' + esc(v) + '" aria-label="Total bonus ' + esc(u.nama) + '"></td><td class="num" data-us="' + esc(u.key) + '"></td><td class="num" data-ut="' + esc(u.key) + '"></td><td data-uz="' + esc(u.key) + '"></td></tr>'; }).join('') + '</tbody></table></div></div>';
-    var rh = '<div class="search" style="margin-bottom:8px"><span>' + ico('search', 'sm') + '</span><input class="inp" id="bnq" placeholder="Cari karyawan / cabang…" aria-label="Cari"></div><div class="card flat" style="padding:0;overflow:hidden"><div style="overflow:auto;max-height:62vh"><table class="t mg" style="min-width:700px"><thead><tr><th>No</th><th>Karyawan</th><th>Cabang</th><th class="num">Bonus (%)</th><th class="num">Bonus Custom (Rp)</th><th class="num">Bonus Diterima (Rp)</th><th class="num">Bonus Tambahan</th></tr></thead><tbody>' +
-      rows.map(function (r, i) { return '<tr data-q="' + esc((r.nama + ' ' + r.cabang).toLowerCase()) + '"><td class="muted">' + (i + 1) + '</td><td><b>' + esc(r.nama) + '</b></td><td>' + esc(r.cabang) + '</td><td class="num"><input class="inp mi' + (B.dr[r.id_karyawan] && B.dr[r.id_karyawan].bonus_persen !== undefined ? ' dirty' : '') + '" style="width:84px;text-align:right;font-family:var(--mono)" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="0" data-br="' + esc(r.id_karyawan) + '" data-f="bonus_persen" value="' + esc(rVal(r, 'bonus_persen') || '') + '" aria-label="Persen ' + esc(r.nama) + '"></td><td class="num"><input class="inp mi' + (B.dr[r.id_karyawan] && B.dr[r.id_karyawan].bonus_custom !== undefined ? ' dirty' : '') + '" style="width:120px;text-align:right;font-family:var(--mono)" type="number" min="0" step="10000" inputmode="numeric" placeholder="ikut %" data-br="' + esc(r.id_karyawan) + '" data-f="bonus_custom" value="' + esc(cVal(r)) + '" aria-label="Bonus custom ' + esc(r.nama) + '"></td><td class="num" data-rs="' + esc(r.id_karyawan) + '"></td><td class="num">' + rp(r.bonus_tambahan) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+    var rh = '<div class="search" style="margin-bottom:8px"><span>' + ico('search', 'sm') + '</span><input class="inp" id="bnq" placeholder="Cari karyawan / cabang…" aria-label="Cari"></div><div class="card flat" style="padding:0;overflow:hidden"><div style="overflow:auto;max-height:62vh"><table class="t mg" style="min-width:1050px"><thead><tr><th>No</th><th>Karyawan</th><th>Cabang</th><th class="num">Bonus (%)</th><th class="num">Bonus Custom (Rp)</th><th class="num">Bonus Diterima (Rp)</th><th class="num">Bonus Tambahan</th><th class="num">Total Bonus</th><th class="num">Total Pendapatan</th><th class="num">THP</th></tr></thead><tbody>' +
+      rows.map(function (r, i) { return '<tr data-q="' + esc((r.nama + ' ' + r.cabang).toLowerCase()) + '"><td class="muted">' + (i + 1) + '</td><td><b>' + esc(r.nama) + '</b></td><td>' + esc(r.cabang) + '</td><td class="num"><input class="inp mi' + (B.dr[r.id_karyawan] && B.dr[r.id_karyawan].bonus_persen !== undefined ? ' dirty' : '') + '" style="width:84px;text-align:right;font-family:var(--mono)" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="0" data-br="' + esc(r.id_karyawan) + '" data-f="bonus_persen" value="' + esc(rVal(r, 'bonus_persen') || '') + '" aria-label="Persen ' + esc(r.nama) + '"></td><td class="num"><input class="inp mi' + (B.dr[r.id_karyawan] && B.dr[r.id_karyawan].bonus_custom !== undefined ? ' dirty' : '') + '" style="width:120px;text-align:right;font-family:var(--mono)" type="number" min="0" step="10000" inputmode="numeric" placeholder="ikut %" data-br="' + esc(r.id_karyawan) + '" data-f="bonus_custom" value="' + esc(cVal(r)) + '" aria-label="Bonus custom ' + esc(r.nama) + '"></td><td class="num" data-rs="' + esc(r.id_karyawan) + '"></td><td class="num">' + rp(r.bonus_tambahan) + '</td><td class="num" data-rtb="' + esc(r.id_karyawan) + '"></td><td class="num" data-rtp="' + esc(r.id_karyawan) + '"></td><td class="num" data-rth="' + esc(r.id_karyawan) + '"></td></tr>'; }).join('') + '</tbody></table></div></div>';
     box.innerHTML = uh + rh; bonusCalc();
     var q = $('#bnq', box); if (q) q.oninput = X.debounce(function () { var t = q.value.toLowerCase().trim(); X.$$('#bnt tbody tr[data-q]').forEach(function (tr) { tr.style.display = !t || tr.dataset.q.indexOf(t) >= 0 ? '' : 'none'; }); }, 120);
   }
@@ -142,6 +142,11 @@
       var a = el('data-us'), b = el('data-ut'), z = el('data-uz'); if (!a) return;
       a.textContent = s + '%'; b.textContent = rp(Math.round((Number(t) || 0) * s / 100));
       z.innerHTML = t === '' ? '<span class="badge b-n">Tidak diisi</span>' : s === 100 ? '<span class="badge b-ok">Pas 100%</span>' : s > 100 ? '<span class="badge b-bad">Lebih ' + Math.round((s - 100) * 10) / 10 + '%</span>' : (sum[u.key] ? '<span class="badge b-warn">Sisa ' + Math.round((100 - s) * 10) / 10 + '%</span>' : '<span class="badge b-n">Belum ada persen</span>');
+    });
+    B.data.rows.forEach(function (r) {
+      var tb = (share[r.id_karyawan] || 0) + (Number(r.bonus_tambahan) || 0), dasar = Number(r.dasar_pendapatan) || 0, pot = Number(r.total_potongan) || 0, tp = dasar + tb;
+      var q = function (k) { return document.querySelector('[' + k + '="' + r.id_karyawan + '"]'); }, a = q('data-rtb'), b = q('data-rtp'), c2 = q('data-rth');
+      if (a) a.innerHTML = '<b>' + rp(tb) + '</b>'; if (b) b.innerHTML = tp ? rp(tp) : '–'; if (c2) c2.innerHTML = tp || pot ? '<b>' + rp(tp - pot) + '</b>' : '–';
     });
     B.data.rows.forEach(function (r) { var c = document.querySelector('[data-rs="' + r.id_karyawan + '"]'); if (c) c.innerHTML = share[r.id_karyawan] ? rp(share[r.id_karyawan]) + (custom[r.id_karyawan] ? ' <span class="badge b-info">custom</span>' : '') : (custom[r.id_karyawan] ? 'Rp 0 <span class="badge b-info">custom</span>' : '–'); });
   }
@@ -183,17 +188,17 @@
   };
 
   /* ---------------------------------------------------------------- PAYROLL */
-  var P = { p: '', comp: '', cab: '', data: null, el: null, run: false };
+  var P = { p: '', comp: '', cab: '', data: null, el: null, run: false, loading: false };
   function stepsHtml() {
     var has = P.data && P.data.rows.length, sv = has && P.data.rows.some(function (r) { return r.status !== 'BELUM'; }), pdf = has && P.data.rows.some(function (r) { return r.status === 'PDF_SIAP' || r.status === 'TERKIRIM'; }), snt = has && P.data.rows.some(function (r) { return r.status === 'TERKIRIM'; });
-    var s = [['Hitung', has], ['Simpan Draft', sv], ['Buat PDF', pdf], ['Kirim Email', snt]];
+    var s = [['Tampil', has], ['Simpan Draft', sv], ['Buat PDF', pdf], ['Kirim Email', snt]];
     return '<div class="steps">' + s.map(function (x, i) { return '<div class="stp ' + (x[1] ? 'done' : (i === 0 || s[i - 1][1] ? 'on' : '')) + '"><b>' + (x[1] ? ico('check', 'sm') : i + 1) + '</b>' + x[0] + '</div>'; }).join('') + '</div>';
   }
   function payShell() {
     var d = P.data, t = d && d.total;
     var acts = '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (can('can_generate_payroll') ? '<button class="btn btn-g" data-act="py-save" ' + (d && d.rows.length ? '' : 'disabled') + '>' + ico('db', 'sm') + 'Simpan Draft</button><button class="btn btn-g" data-act="py-pdf" ' + (d && d.rows.some(function (r) { return r.status !== 'BELUM'; }) ? '' : 'disabled') + '>' + ico('file', 'sm') + 'Buat PDF</button>' : '') + (can('can_send_payslip') ? '<button class="btn btn-p" data-act="py-send" ' + (d && d.rows.some(function (r) { return r.status === 'PDF_SIAP' || r.status === 'GAGAL'; }) ? '' : 'disabled') + '>' + ico('send', 'sm') + 'Kirim Email</button>' : '') + '</div>';
-    return '<div class="page">' + stepsHtml() + '<div class="toolbar">' + monthBar(P.p, 'py-prev', 'py-next') + selectComp('pyc', P.comp, true) + cabSelect('pycab', P.comp, P.cab) + '<button class="btn btn-p" data-act="py-calc" id="pycalc">' + ico('refresh', 'sm') + 'Hitung Payroll</button><button class="btn btn-g" data-act="py-rekap" title="Unduh rekap gaji (PDF) — pilih perusahaan dan cabang">' + ico('download', 'sm') + 'Rekap Gaji (PDF)</button></div>' +
-      (d ? '<div class="grid keep" style="margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">' + stat('Karyawan', t.karyawan, X.periodeLabel(P.p) + (P.cab ? ' · ' + cabNm(P.cab) : ''), 'ic-p', 'users') + stat('Total Pendapatan', rp(t.pendapatan || 0), 'gaji + tunjangan + lembur + bonus', 'ic-b', 'db') + stat('Total THP', rp(t.thp), '', 'ic-ok', 'card') + stat('Total Potongan', rp(t.potongan), '', 'ic-b', 'alert') + stat('Total Lembur', rp(t.lembur), '', 'ic-i', 'trend') + '</div><div class="toolbar">' + acts + '</div><div id="pyt"></div>' : '<div class="card flat">' + X.empty('card', 'Mulai dengan menghitung payroll', 'Pilih periode dan perusahaan lalu tekan “Hitung Payroll”. Hasil hanya pratinjau sampai Anda menyimpannya sebagai draft.') + '</div>') + '</div>';
+    return '<div class="page">' + stepsHtml() + '<div class="toolbar">' + monthBar(P.p, 'py-prev', 'py-next') + selectComp('pyc', P.comp, true) + cabSelect('pycab', P.comp, P.cab) + '<button class="btn btn-g" data-act="py-calc" id="pycalc" title="Muat ulang payroll dari data absensi, gaji, bonus dan potongan terbaru">' + ico('refresh', 'sm') + 'Hitung Ulang</button><button class="btn btn-g" data-act="py-rekap" title="Unduh rekap gaji (PDF) — pilih perusahaan dan cabang">' + ico('download', 'sm') + 'Rekap Gaji (PDF)</button></div>' +
+      (d ? '<div class="grid keep" style="margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">' + stat('Karyawan', t.karyawan, X.periodeLabel(P.p) + (P.cab ? ' · ' + cabNm(P.cab) : ''), 'ic-p', 'users') + stat('Total Pendapatan', rp(t.pendapatan || 0), 'gaji + tunjangan + lembur + bonus', 'ic-b', 'db') + stat('Total THP', rp(t.thp), '', 'ic-ok', 'card') + stat('Total Potongan', rp(t.potongan), '', 'ic-b', 'alert') + stat('Total Lembur', rp(t.lembur), '', 'ic-i', 'trend') + '</div><div class="toolbar">' + acts + '</div><div id="pyt"></div>' : '<div class="card flat">' + (P.loading ? X.skel(6, 48) : X.empty('card', 'Payroll belum bisa ditampilkan', 'Tekan “Hitung Ulang” untuk memuat payroll periode ini.')) + '</div>') + '</div>';
   }
   function payTable() {
     var box = $('#pyt'); if (!box || !P.data) return;
@@ -239,20 +244,23 @@
   };
   function repaintPay() { if (S.route !== 'payroll') return; P.el.innerHTML = payShell(); bindPay(); payTable(); }
   function bindPay() {
-    var s = $('#pyc', P.el); if (s) s.onchange = function () { P.comp = s.value; P.cab = ''; P.data = null; repaintPay(); };
-    var cb = $('#pycab', P.el); if (cb) cb.onchange = function () { P.cab = cb.value; P.data = null; repaintPay(); };
+    var s = $('#pyc', P.el); if (s) s.onchange = function () { P.comp = s.value; P.cab = ''; autoCalc(); };
+    var cb = $('#pycab', P.el); if (cb) cb.onchange = function () { P.cab = cb.value; autoCalc(); };
   }
   function calc(quiet) {
     var p = P.p, c = P.comp, cb = P.cab, b = $('#pycalc'); if (b && !quiet) { b.disabled = true; b.innerHTML = '<span class="spin"></span>Menghitung…'; }
+    P.loading = true;
     return X.api('payroll.preview', { periode: p, id_perusahaan: c, id_cabang: cb }, { quiet: quiet }).then(function (r) {
       if (P.p !== p || P.comp !== c || P.cab !== cb) return;
+      P.loading = false;
       if (!r.success) { X.toast(r.message, 'err'); repaintPay(); return; }
-      P.data = r.data; repaintPay(); if (!quiet) X.toast('Payroll ' + X.periodeLabel(p) + ' dihitung (' + r.data.total.karyawan + ' karyawan).');
+      P.data = r.data; repaintPay(); if (!quiet) X.toast('Payroll ' + X.periodeLabel(p) + ' dimuat ulang (' + r.data.total.karyawan + ' karyawan).');
     });
   }
-  V.payroll = { render: function (el) { P.p = P.p || X.periodeShift(X.periodeNow(), -1); P.el = el; P.data = null; el.innerHTML = payShell(); bindPay(); } };
-  X.ACT['py-prev'] = function () { P.p = X.periodeShift(P.p, -1); P.data = null; repaintPay(); };
-  X.ACT['py-next'] = function () { P.p = X.periodeShift(P.p, 1); P.data = null; repaintPay(); };
+  function autoCalc() { P.data = null; P.loading = true; repaintPay(); return calc(true); }
+  V.payroll = { render: function (el) { P.p = P.p || X.periodeShift(X.periodeNow(), -1); P.el = el; P.data = null; P.loading = true; el.innerHTML = payShell(); bindPay(); calc(true); } };
+  X.ACT['py-prev'] = function () { P.p = X.periodeShift(P.p, -1); autoCalc(); };
+  X.ACT['py-next'] = function () { P.p = X.periodeShift(P.p, 1); autoCalc(); };
   X.ACT['py-calc'] = function () { calc(false); };
   X.ACT['py-save'] = function (b) {
     X.confirm({ title: 'Simpan sebagai DRAFT?', html: 'Hasil hitung <b>' + X.periodeLabel(P.p) + '</b> untuk ' + P.data.rows.length + ' karyawan akan disimpan. Jika angka berubah dari draft sebelumnya, PDF lama dibuang.', ok: 'Simpan Draft' }).then(function (ok) {
@@ -321,6 +329,7 @@
       var s = st[k], isG = k === 'gaji', n = nDirty(k);
       return '<div class="toolbar" data-g="' + k + '">' + selectComp('gcomp_' + k, s.comp, true) + '<div class="search grow" style="min-width:180px"><span>' + ico('search', 'sm') + '</span><input class="inp" id="gq_' + k + '" placeholder="Cari nama / NIK / cabang…" aria-label="Cari"></div>' +
         (isG ? '<button class="btn btn-g" data-act="g-keluar" data-k="' + k + '">' + ico('clock', 'sm') + 'Input Kali Keluar</button>' : '') +
+        (!isG ? '<button class="btn btn-g" data-act="g-kolom" data-k="' + k + '">' + ico('plus', 'sm') + 'Tambah Kolom Potongan</button>' : '') +
         (S.boot.me.role === 'MANAJEMEN' ? '<button class="btn btn-g" data-act="g-komp" data-k="' + k + '">' + ico('sliders', 'sm') + 'Kelola Komponen</button>' : '') +
         '<button class="btn btn-p" id="gsave_' + k + '" data-act="g-save" data-k="' + k + '" ' + (n ? '' : 'disabled') + '>' + ico('check', 'sm') + 'Simpan' + (n ? ' (' + n + ')' : '') + '</button></div>' +
         '<p class="help" style="margin-bottom:10px">' + (isG ? 'Ubah nominal langsung di tabel, lalu tekan Simpan. Gaji pokok menjadi dasar upah lembur (÷ 173 × pengali). Rate Lembur/Jam: angka abu-abu miring = otomatis (bulanan: gaji pokok ÷ 173; harian: tarif harian ÷ jam kerja sehari; × pengali). Ketik angka lain bila lembur dibayar flat per jam (mis. 10.000); kosongkan untuk kembali ke otomatis. Anak magang: pilih Tipe <b>Harian</b> lalu isi Tarif Harian — gaji = tarif × jumlah hari hadir (lembur dihitung dari tarif × 26 hari). Komponen berlabel kecil (mis. <i>per hari hadir</i>) diisi tarif per satuan — total dihitung otomatis dari absensi saat payroll.' : 'Potongan rutin per karyawan (mis. cicilan, BPJS, simpanan). Nilai 0 = tidak ada potongan. Komponen berbasis absen (mis. denda telat per menit) diisi tarif per satuannya; totalnya dihitung otomatis dari data absensi.') + '</p>';
@@ -334,7 +343,7 @@
     }
     function tbl(k) {
       var s = st[k], d = s.d, isG = k === 'gaji'; if (!d) return X.skel(6, 48);
-      if (!d.komponen.length && !isG) return '<div class="card flat">' + X.empty('sliders', 'Belum ada komponen potongan', 'Manajemen dapat menambahkannya lewat tombol Kelola Komponen.') + '</div>';
+      if (!d.komponen.length && !isG) return '<div class="card flat">' + X.empty('sliders', 'Belum ada komponen potongan', 'Tekan tombol “Tambah Kolom Potongan” di atas untuk membuat kolom pertama (mis. Cicilan Koperasi, Denda).') + '</div>';
       var cell = function (r, f, v, num, w) { var dv = s.dirty[r.id_karyawan] && s.dirty[r.id_karyawan][f] !== undefined ? s.dirty[r.id_karyawan][f] : v; return '<td' + (num ? ' class="num"' : '') + '><input class="inp gi' + (s.dirty[r.id_karyawan] && s.dirty[r.id_karyawan][f] !== undefined ? ' dirty' : '') + '" style="min-height:34px;padding:5px 8px;width:' + w + 'px' + (num ? ';text-align:right;font-family:var(--mono)' : '') + '" ' + (num ? 'type="number" min="0" step="1000" inputmode="numeric" data-rp="1"' : 'type="text" maxlength="60"') + ' data-i="' + esc(r.id_karyawan) + '" data-f="' + esc(f) + '" value="' + esc(dv === 0 ? '' : dv) + '" placeholder="' + (num ? '0' : '') + '" aria-label="' + esc(f) + '"></td>'; };
       var tipeCell = function (r) { var dv = s.dirty[r.id_karyawan] && s.dirty[r.id_karyawan].tipe_gaji !== undefined ? s.dirty[r.id_karyawan].tipe_gaji : r.tipe_gaji; return '<td><select class="sel gi' + (s.dirty[r.id_karyawan] && s.dirty[r.id_karyawan].tipe_gaji !== undefined ? ' dirty' : '') + '" style="min-height:34px;padding:4px 8px;width:112px" data-i="' + esc(r.id_karyawan) + '" data-f="tipe_gaji" aria-label="Tipe gaji"><option value="BULANAN"' + (dv !== 'HARIAN' ? ' selected' : '') + '>Bulanan</option><option value="HARIAN"' + (dv === 'HARIAN' ? ' selected' : '') + '>Harian (magang)</option></select></td>'; };
       var th = '<th>No</th>' + (isG ? '' : '') + '<th>NIK</th><th>Cabang</th><th>Nama Karyawan</th>' + (isG ? '<th>Jabatan</th><th>Gol. Pajak</th><th class="num">Gaji Pokok (bulanan)</th><th>Tipe Gaji</th><th class="num">Tarif Harian</th><th class="num">Rate Lembur / Jam<div class="help" style="font-weight:500">abu-abu = otomatis, bisa diedit</div></th>' : '') + d.komponen.map(function (c) { return '<th class="num">' + esc(c.nama) + (isG ? '' : ' (Rp)') + (c.basis && c.basis !== 'TETAP' ? '<div class="help" style="font-weight:500">' + esc(BASIS_SHORT[c.basis] || c.basis_label || '') + '</div>' : '') + '</th>'; }).join('');
@@ -462,9 +471,34 @@
       m.onClose = function () { ['gaji', 'pot'].forEach(function (kk) { var s = st[kk]; if (s.box && s.box.isConnected && !nDirty(kk)) load(s.box, kk); }); };
       refresh();
     }
+    /* Kolom potongan custom: tambah / ganti nama / sembunyikan, tanpa perlu akses Manajemen */
+    function kolomModal(k) {
+      var m = X.modal({ title: 'Kolom Potongan', body: '<div id="kpbox">' + X.skel(3, 44) + '</div>', footer: '<button class="btn btn-g" data-close>Tutup</button>' });
+      var draw = function (list) {
+        var box = m.$('#kpbox'); if (!box) return;
+        var pot = list.filter(function (c) { return c.jenis === 'POTONGAN'; });
+        box.innerHTML = '<p class="help" style="margin-bottom:10px">Kolom baru langsung muncul di tabel Potongan (isi nominal tiap karyawan, lalu Simpan) dan otomatis menjadi baris potongan di slip gaji &amp; payroll. Kolom yang disembunyikan tidak lagi dihitung.</p>' +
+          (pot.length ? pot.map(function (c) { return '<div class="sline" style="gap:8px;flex-wrap:wrap"><span><b>' + esc(c.nama) + '</b>' + (bool(c.status_aktif) ? '' : ' <span class="badge b-n">Disembunyikan</span>') + '</span><span style="display:flex;gap:6px"><button class="btn btn-g sm" data-kn="' + esc(c.id_komponen) + '">Ganti Nama</button><button class="btn btn-g sm" data-kh="' + esc(c.id_komponen) + '">' + (bool(c.status_aktif) ? 'Sembunyikan' : 'Tampilkan') + '</button></span></div>'; }).join('') : '<p class="muted" style="margin:8px 0">Belum ada kolom potongan.</p>') +
+          '<div class="lbl" style="margin:16px 0 6px">TAMBAH KOLOM BARU</div>' + X.field({ name: 'pknama', label: 'Nama kolom potongan', placeholder: 'mis. Cicilan Koperasi', attrs: 'maxlength="40"' }) +
+          X.field({ name: 'pkcara', label: 'Cara hitung', type: 'select', value: 'TETAP', options: [{ v: 'TETAP', l: 'Nominal tetap per bulan (diisi per karyawan)' }, { v: 'PER_TELAT', l: 'Per hari terlambat (isi tarif per hari)' }, { v: 'PER_MENIT_TELAT', l: 'Per menit terlambat (isi tarif per menit)' }] }) +
+          '<button class="btn btn-p" id="pkadd" style="margin-top:10px">' + ico('plus', 'sm') + 'Tambah Kolom</button>';
+        var done = function (res) { if (!res.success) return X.toast(res.message, 'err'); X.toast(res.message); X.invalidate('grid:'); X.invalidate('komp'); X.invalidate('pay'); refresh(); };
+        m.$('#pkadd').onclick = function () { var nama = m.$('[name=pknama]').value.trim(); if (!nama) return X.toast('Nama kolom wajib diisi.', 'warn'); X.api('pot.kolom', { nama: nama, basis: m.$('[name=pkcara]').value }).then(done); };
+        X.$$('[data-kn]', box).forEach(function (bt) { bt.onclick = function () { var c = pot.filter(function (x) { return x.id_komponen === bt.dataset.kn; })[0]; renameInline(c, bt, done); }; });
+        X.$$('[data-kh]', box).forEach(function (bt) { bt.onclick = function () { var c = pot.filter(function (x) { return x.id_komponen === bt.dataset.kh; })[0]; X.api('pot.kolom', { id_komponen: c.id_komponen, nama: c.nama, aktif: !bool(c.status_aktif) }).then(done); }; });
+      };
+      var renameInline = function (c, bt, done) {
+        var row = bt.closest('.sline'); row.innerHTML = '<input class="inp" style="flex:1;min-width:140px" maxlength="40" value="' + esc(c.nama) + '" aria-label="Nama kolom"><button class="btn btn-p sm">Simpan</button>';
+        var inp = row.querySelector('input'); inp.focus(); row.querySelector('button').onclick = function () { var v = inp.value.trim(); if (!v) return X.toast('Nama kolom wajib diisi.', 'warn'); X.api('pot.kolom', { id_komponen: c.id_komponen, nama: v }).then(done); };
+      };
+      var refresh = function () { X.api('komp.list', {}, { quiet: true }).then(function (r) { if (r.success) { draw(r.data.list); var s = st[k]; if (s.box && s.box.isConnected && !nDirty(k)) { s.d = null; load(s.box, k); } } }); };
+      m.onClose = function () { var s = st[k]; if (s.box && s.box.isConnected && !nDirty(k)) load(s.box, k); };
+      refresh();
+    }
     function bool(v) { return v === true || v === 'true' || v === 'TRUE'; }
     X.ACT['g-save'] = function (b) { save(b.dataset.k); };
     X.ACT['g-komp'] = function (b) { kompModal(b.dataset.k); };
+    X.ACT['g-kolom'] = function (b) { kolomModal(b.dataset.k); };
     X.ACT['g-keluar'] = function (b) { keluarModal(b.dataset.k); };
     return { mount: mount };
   })();
